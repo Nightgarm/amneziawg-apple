@@ -24,10 +24,10 @@ jobs:
       - name: Build Unsigned App
         run: |
           xcodebuild -list -project WireGuard.xcodeproj
-          SCHEME=$(xcodebuild -list -project WireGuard.xcodeproj | grep -E "iOS$" | grep -v "GoBridge" | head -n 1 | xargs)
-          echo "Detected iOS Scheme: $SCHEME"
+          TARGET=$(xcodebuild -list -project WireGuard.xcodeproj | awk '/Targets:/,/^$/' | grep -i "iOS" | grep -v "Extension" | grep -v "GoBridge" | head -n 1 | xargs)
+          echo "Detected iOS Target: '$TARGET'"
           xcodebuild -project WireGuard.xcodeproj \
-            -scheme "$SCHEME" \
+            -target "$TARGET" \
             -configuration Release \
             -sdk iphoneos \
             ARCHS=arm64 \
@@ -38,6 +38,7 @@ jobs:
             DEVELOPMENT_TEAM="" \
             CONFIGURATION_BUILD_DIR="$PWD/build_out" \
             build
+
 
       - name: Package IPA
         run: |
