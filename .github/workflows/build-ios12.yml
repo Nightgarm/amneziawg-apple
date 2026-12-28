@@ -5,28 +5,26 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: macos-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
           submodules: recursive
 
-      - name: Setup Go
+      - name: Setup Go 1.19
         uses: actions/setup-go@v5
         with:
-          go-version: '1.22'
+          go-version: '1.19'
 
-      - name: Force iOS 12 Deployment Target
+      - name: Prepare Config & Temp Dirs
         run: |
+          mkdir -p build_tmp
+          cp -n Sources/WireGuardApp/Config/Developer.xcconfig.template Sources/WireGuardApp/Config/Developer.xcconfig || true
           sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 12.0;/g' WireGuard.xcodeproj/project.pbxproj
 
       - name: Build Unsigned App
-        env:
-          GOTOOLCHAIN: local
         run: |
-          mkdir -p "$PWD/build_tmp"
-          xcodebuild -list -project WireGuard.xcodeproj
           TARGET=$(xcodebuild -list -project WireGuard.xcodeproj | awk '/Targets:/,/^$/' | grep -i "iOS" | grep -v "Extension" | grep -v "GoBridge" | head -n 1 | xargs)
           echo "Detected iOS Target: '$TARGET'"
           xcodebuild -project WireGuard.xcodeproj \
@@ -40,8 +38,6 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             DEVELOPMENT_TEAM="" \
             CONFIGURATION_BUILD_DIR="$PWD/build_out" \
-            TMPDIR="$PWD/build_tmp" \
-            ENABLE_USER_SCRIPT_SANDBOXING=NO \
             build
 
       - name: Package IPA
