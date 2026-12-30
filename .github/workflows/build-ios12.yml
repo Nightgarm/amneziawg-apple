@@ -23,6 +23,7 @@ jobs:
         run: |
           mkdir -p build_tmp
           chmod -R u+w "$(go env GOROOT)" || true
+          find . -name "goruntime-*.diff" -exec sed -i '' '/transport\.go/,$d' {} +
           cp -n Sources/WireGuardApp/Config/Developer.xcconfig.template Sources/WireGuardApp/Config/Developer.xcconfig || true
           sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 12.0;/g' WireGuard.xcodeproj/project.pbxproj
 
